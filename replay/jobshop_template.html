@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job shop replay</title>
+<meta name="claude:search" content="A replay of three months of real production reports from a precision-parts job shop, drawn as a factory floor map. Machines grouped by department change colour with setup, production and breakdowns, dots show orders queuing in front of each machine, and a work-in-progress chart runs above with a playhead. It reads like a plant control-room overview built from an ERP production log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plant engineer's overview of a real shop floor, calm until something stops
+   IDEA the control-room floor map: departments as zones, machines as tiles, orders as dots queuing in front
+   PICTURE work in progress over three months with a playhead, above the live floor map
+   COLOUR white ground, ink, state colours shared with the line replay: production green, setup blue, breakdown red, waiting orders amber
+   TYPE Barlow Semi Condensed for titles and figures, Barlow for text
+   LAYOUT title and figures across the top, controls bar, WIP chart full width, floor map zones in an auto-fit grid; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101315);--ink:light-dark(#15181c,#e8eaed);--mute:light-dark(#5b636d,#9aa3ad);--rule:light-dark(#dfe2e6,#2a2f35);--panel:light-dark(#f4f5f7,#181c20);
+--run:#1f9d55;--down:#d64545;--co:#2f6fdb;--q:#e2a300;--off:light-dark(#eceef1,#1d2125)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2,h3,.fig-n,.tname,.clock{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.fig-c{padding:10px 10px 4px 0}
+.fig-c+.fig-c{border-left:1px solid var(--rule);padding-left:10px}
+.fig-n{font-size:clamp(22px,2.6vw,32px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-l{font-size:14px;color:var(--mute);line-height:1.3}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:22px 0 6px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#play{min-width:96px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.clock{font-size:22px;font-weight:600;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.say{border-left:4px solid var(--ink);padding:6px 0 6px 14px;margin:14px 0 0;max-width:80ch}
+.say b{font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--mute)}
+.say p{margin:2px 0 0;font-size:17px;min-height:3.1em}
+.chart{margin-top:16px}
+.chart h2{font-size:20px;margin:0;font-weight:600}
+.cap{margin:0;font-size:14px;color:var(--mute)}
+.fig{position:relative;height:150px;cursor:pointer;touch-action:none;margin-top:4px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
+.floor{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;align-items:flex-start}
+.zone{flex:var(--n) 1 calc(var(--n) * 128px + 24px)}
+.zone{min-width:150px;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--panel)}
+.zone h3{font-size:18px;margin:0 0 8px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.t{border-radius:8px;padding:8px;border:1px solid var(--rule);background:var(--bg);display:flex;flex-direction:column;gap:2px}
+.tname{font-size:16px;font-weight:600;line-height:1.15}
+.tstate{font-size:13px;font-weight:600}
+.tq{display:flex;flex-wrap:wrap;gap:3px;min-height:14px;align-items:center;font-size:13px}
+.tq i{width:9px;height:9px;border-radius:50%;background:var(--q);display:inline-block}
+.tmeta{font-size:13px;color:var(--mute);line-height:1.3}
+.t.run{background:color-mix(in srgb,var(--run) 18%,var(--bg));border-color:var(--run)}
+.t.co{background:color-mix(in srgb,var(--co) 22%,var(--bg));border-color:var(--co)}
+.t.down{background:var(--down);color:#fff;border-color:var(--down)}
+.t.down .tmeta{color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;border-top:2px solid var(--ink);margin-top:28px;padding-top:14px}
+.notes h3{font-size:18px;margin:0 0 4px;font-weight:600}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+.small a{color:inherit}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.zone{flex-basis:100%}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig-c:nth-child(3){border-left:0;padding-left:0}.clock{margin-left:0;width:100%}.notes{grid-template-columns:minmax(0,1fr)}.floor{grid-template-columns:minmax(0,1fr)}}
+
+.nav{font-size:15px;margin:0 0 10px}
+.nav a{color:inherit;font-weight:600}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 4px;padding:14px 16px;border:1px solid var(--rule);border-radius:8px}
+.howto h3{grid-column:1/-1;margin:0;font:600 18px "Barlow Semi Condensed",sans-serif}
+.howto p{margin:0;font-size:15px}
+.howto a{color:inherit;font-weight:600}
+.howto b{display:block;font:600 16px "Barlow Semi Condensed",sans-serif}
+@media(max-width:700px){.howto{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="band">
+  <p class="nav"><a href="index.html">← All projects and factory basics</a></p>
+  <div class="top">
+    <div>
+      <h1 id="title">Orders spend most of their time waiting</h1>
+      <p class="sub" id="sub">Three months of real production reports from a precision-parts job shop, replayed half an hour at a time. Every order takes its own route through turning, grinding, lapping, laser marking, inspection and packing.</p>
+    </div>
+    <div class="figs">
+      <div class="fig-c"><div class="fig-n" id="fLead"></div><div class="fig-l">median order lead time</div></div>
+      <div class="fig-c"><div class="fig-n" id="fTouch"></div><div class="fig-l">of that, actually worked on</div></div>
+      <div class="fig-c"><div class="fig-n" id="fWip">0</div><div class="fig-l">orders in the shop now</div></div>
+      <div class="fig-c"><div class="fig-n" id="fDone">0</div><div class="fig-l">orders finished so far</div></div>
+    </div>
+  </div>
+
+<section class="howto" aria-label="How to read this page">
+    <h3>How to read this page</h3>
+    <p><b>A real factory, 2012</b>A plant that makes precision metal parts such as gears, bearings and nuts in small batches. Every row of its production records is replayed here.</p>
+    <p><b>Tiles and dots</b>Each tile is one machine, grouped by department. Its colour shows what it is doing. Each amber dot is one customer order waiting for that machine.</p>
+    <p><b>No fixed route</b>Unlike a bottling line, every order takes its own path through the machines. The chart shows how many orders were inside the factory at each moment. <a href="index.html">New to this? Start with the basics.</a></p>
+  </section>
+
+  <div class="ctrl">
+    <button id="play" aria-pressed="false">Play</button>
+    <div class="seg" role="group" aria-label="Replay speed">
+      <button data-r="12">6 h/s</button><button data-r="48" aria-pressed="true">1 day/s</button><button data-r="144">3 days/s</button>
+    </div>
+    <button id="restart">Restart</button>
+    <div class="clock" id="clock"></div>
+  </div>
+
+  <div class="say" aria-live="polite"><b>What's happening now</b><p id="say"></p></div>
+
+  <div class="chart">
+    <h2>Orders in the shop over the quarter</h2>
+    <p class="cap">The climb in early January and the drop at the end of March are the log starting and stopping, not real ramps.</p>
+    <div class="fig" id="wip" aria-label="Work in progress over time; click to jump"><svg></svg></div>
+  </div>
+
+  <div class="floor" id="floor"></div>
+
+  <div class="legend">
+    <span><i style="background:var(--run)"></i>Production</span>
+    <span><i style="background:var(--co)"></i>Setup</span>
+    <span><i style="background:var(--down)"></i>Breakdown</span>
+    <span><i style="background:var(--off);border:1px solid var(--rule)"></i>Idle</span>
+    <span><i style="background:var(--q);border-radius:50%"></i>One order waiting in front</span>
+    <span>Busy and setup shares are for the whole quarter</span>
+  </div>
+
+  <div class="notes" id="notes"></div>
+  <p class="small">Real data: Dafna Levy (2014), Production Analysis with Process Mining Technology, 4TU.ResearchData, <a href="https://doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399">doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399</a>. Analysis in Python (pandas). Waiting time includes any time parts spent at outside suppliers, which the log does not record. <span id="clean"></span></p>
+</main>
+<script>
+{
+const D=/*__DATA__*/null;
+const S=D.summary,N=D.frames;
+const CLS=['idle','run','co','down'],WORD=['Idle','Production','Setup','Breakdown'];
+const DEPTS=['Turning & milling','Grinding','Lapping','Laser marking','Quality check','Packing','Wire cutting & EDM','Other'];
+const unrle=a=>{const o=[];for(let i=0;i<a.length;i+=2)for(let k=0;k<a[i+1];k++)o.push(a[i]);return o};
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const st=D.state.map(unrle),bz=D.busy.map(unrle),qu=D.queue.map(unrle);
+const T=D.tiles;
+
+document.getElementById('title').textContent=`Orders spend ${Math.round((1-S.flowEff)*100)}% of their time in this factory waiting`;
+document.getElementById('fLead').textContent=`${S.medianLeadDays} days`;
+document.getElementById('fTouch').textContent=`${Math.round(S.medianTouchH)} h`;
+document.getElementById('clean').textContent=`${S.dateOnly} reports carried a date but no clock time and are left out of the timing.`;
+
+// floor map
+const floor=document.getElementById('floor');
+floor.innerHTML=DEPTS.filter(dp=>T.some(t=>t.dept===dp)).map(dp=>`<section class="zone" style="--n:${Math.min(4,T.filter(t=>t.dept===dp).length)}"><h3></h3><div class="tiles">${
+  T.map((t,i)=>t.dept===dp?`<div class="t" id="t${i}"><div class="tname"></div><div class="tstate"></div><div class="tq"></div><div class="tmeta"></div></div>`:'').join('')}</div></section>`).join('');
+[...floor.querySelectorAll('.zone h3')].forEach((h,k)=>{h.textContent=DEPTS.filter(dp=>T.some(t=>t.dept===dp))[k]});
+const tiles=T.map((t,i)=>{const el=document.getElementById('t'+i);el.querySelector('.tname').textContent=t.name;
+  el.querySelector('.tmeta').textContent=t.util==null?`${t.breakdowns} breakdowns in total`:`busy ${Math.round(t.util*100)}% · setup ${Math.round(t.setup*100)}%`;
+  return {el,state:el.querySelector('.tstate'),q:el.querySelector('.tq')}});
+
+// static findings, all derived from the data
+const byQ=[...T].filter(t=>t.util!=null).sort((a,b)=>b.avgQueue-a.avgQueue);
+const byU=[...T].filter(t=>t.util!=null).sort((a,b)=>b.util-a.util);
+const byB=[...T].filter(t=>t.util!=null).sort((a,b)=>b.breakdowns-a.breakdowns);
+const tm=T.filter(t=>t.dept==='Turning & milling'&&t.util!=null&&t.util>.3);
+const smin=Math.round(Math.min(...tm.map(t=>t.setup))*100),smax=Math.round(Math.max(...tm.map(t=>t.setup))*100);
+const notes=[
+ ['Waiting, not machining, sets the lead time',`A typical order needs about ${Math.round(S.medianTouchH)} hours of work but takes ${S.medianLeadDays} days to get through. Across all orders, only ${Math.round(S.flowEff*100)}% of the time in the shop is spent on a machine or at an inspection bench.`],
+ ['The longest queues are not at the busiest machines',`On average ${byQ[0].avgQueue} orders wait in front of ${byQ[0].name} and ${byQ[1].avgQueue} in front of ${byQ[1].name}, yet the busiest resource is ${byU[0].name} at ${Math.round(byU[0].util*100)}%. Queues form where work arrives in batches, not only where capacity is short.`],
+ ['Setups eat a large share of machine time',`The five main turning and milling machines spend ${smin} to ${smax}% of their busy time on setup. That is the same lever as the SMED scenario in the bottling line model.`],
+ ['Breakdowns cluster on one machine',`${byB[0].name} logged ${byB[0].breakdowns} of the shop's ${S.breakdowns} breakdown reports. ${fmt(S.rejected)} parts were rejected in total, most of them caught at Quality Check 1.`]];
+document.getElementById('notes').innerHTML=notes.map(()=>`<div><h3></h3><p></p></div>`).join('');
+[...document.querySelectorAll('#notes > div')].forEach((d,i)=>{d.querySelector('h3').textContent=notes[i][0];d.querySelector('p').textContent=notes[i][1]});
+
+// WIP chart
+const svg=document.querySelector('#wip svg'),box=document.getElementById('wip');
+const wmax=Math.max(...D.wip);
+const t0=new Date(D.start+'T00:00:00');
+const at=f=>new Date(t0.getTime()+f*D.frameH*3600e3);
+function drawChart(){
+  const W=box.clientWidth,H=box.clientHeight,L=34,R=8,Tp=8,B=22;
+  const x=f=>L+(W-L-R)*f/N,y=v=>Tp+(H-Tp-B)*(1-v/wmax);
+  let p=`M${x(0)},${y(0)}`;for(let f=0;f<N;f+=4)p+=`L${x(f).toFixed(1)},${y(D.wip[f]).toFixed(1)}`;p+=`L${x(N)},${y(0)}Z`;
+  const ticks=[0,Math.round(wmax/2),wmax].map(v=>`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text><line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/>`).join('');
+  const months=[];for(let f=0;f<N;f++){const d=at(f);if(d.getDate()===1&&d.getHours()===0&&d.getMinutes()===0)months.push(f)}
+  if(!months.includes(0))months.unshift(0);
+  const ml=months.map(f=>`<text x="${x(f)+4}" y="${H-6}">${at(f).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</text><line x1="${x(f)}" x2="${x(f)}" y1="${Tp}" y2="${H-B}" stroke="var(--rule)"/>`).join('');
+  svg.innerHTML=`${ticks}${ml}<path d="${p}" fill="color-mix(in srgb,var(--q) 55%,transparent)" stroke="var(--q)" stroke-width="1.5"/><line id="ph" y1="${Tp-4}" y2="${H-B+4}" stroke="var(--ink)" stroke-width="2"/>`;
+  render();
+}
+const ro=new ResizeObserver(drawChart);ro.observe(box);
+
+let frame=0,rate=48,playing=false,last=0;
+function render(){
+  const f=Math.min(N-1,Math.floor(frame)),d=at(f);
+  document.getElementById('clock').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  T.forEach((t,i)=>{
+    const s=st[i][f],b=bz[i][f],q=qu[i][f],el=tiles[i];
+    el.el.className='t '+CLS[s];
+    el.state.textContent=s===0?'Idle':`${WORD[s]}${b>1?' · '+b+' orders':''}`;
+    const dots=Math.min(q,14);
+    el.q.innerHTML='<i></i>'.repeat(dots)+(q>dots?` +${q-dots}`:'');
+    el.q.title=`${q} order${q===1?'':'s'} waiting`;
+  });
+  document.getElementById('fWip').textContent=fmt(D.wip[f]);
+  document.getElementById('fDone').textContent=fmt(D.done[f]);
+  const ph=document.getElementById('ph');
+  if(ph){const W=box.clientWidth;const xx=34+(W-42)*f/N;ph.setAttribute('x1',xx);ph.setAttribute('x2',xx)}
+  narrate(f,d);
+}
+let lastSay='';
+function narrate(f,d){
+  const named=T.map((t,i)=>({t,i})).filter(o=>o.t.util!=null);
+  const down=named.filter(o=>st[o.i][f]===3).map(o=>o.t.name);
+  const setup=named.filter(o=>st[o.i][f]===2).length;
+  const running=named.filter(o=>st[o.i][f]===1).length;
+  const top=named.map(o=>({n:o.t.name,q:qu[o.i][f]})).sort((a,b)=>b.q-a.q)[0];
+  const day=d.getDay();let t;
+  if(running+setup+down.length===0)t=day===5||day===6?`Weekend (Friday and Saturday here). Nothing is being machined, but ${fmt(D.wip[f])} orders are still in the shop, waiting. The clock keeps running on their lead time.`:`The shop is quiet: no machine is reporting work right now, while ${fmt(D.wip[f])} orders sit waiting between operations.`;
+  else if(down.length)t=`${down.join(' and ')} ${down.length>1?'are':'is'} broken down. Orders due on ${down.length>1?'them':'it'} wait until the repair is done.`+(top&&top.q>2?` Meanwhile the longest queue is in front of ${top.n} (${top.q} orders).`:'');
+  else if(top&&top.q>=5)t=`${top.q} orders are waiting in front of ${top.n}. ${running} machine${running===1?' is':'s are'} producing and ${setup} ${setup===1?'is':'are'} being set up. Each waiting order is a part that is finished up to this step but adds nothing until it moves on.`;
+  else t=`${running} machine${running===1?' is':'s are'} producing and ${setup} ${setup===1?'is':'are'} being set up. Blue tiles are setups: changing tools and fixtures between orders, time the machine makes no parts.`;
+  if(t!==lastSay){lastSay=t;document.getElementById('say').textContent=t}
+}
+function tick(ts){
+  if(!playing)return;
+  const dt=last?Math.min((ts-last)/1000,.25):0;last=ts;
+  frame+=dt*rate;if(frame>=N-1){frame=N-1;setPlaying(false)}
+  render();if(playing)requestAnimationFrame(tick);
+}
+const playBtn=document.getElementById('play');
+function setPlaying(p){playing=p;playBtn.textContent=p?'Pause':'Play';playBtn.setAttribute('aria-pressed',p);if(p){last=0;requestAnimationFrame(tick)}}
+playBtn.addEventListener('click',()=>{if(frame>=N-1)frame=0;setPlaying(!playing)});
+document.getElementById('restart').addEventListener('click',()=>{frame=0;render()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{rate=+b.dataset.r;document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+const seek=e=>{const r=box.getBoundingClientRect();frame=Math.max(0,Math.min(N-1,(e.clientX-r.left-34)/(r.width-42)*N));render()};
+box.addEventListener('pointerdown',e=>{seek(e);box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(e.buttons)seek(e)});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();playBtn.click()}});
+// open in mid-February, a busy stretch, playing unless reduced motion is preferred
+frame=Math.round(45*24/D.frameH)+20;
+render();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
+}
+</script>
+</body>
+</html>

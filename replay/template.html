@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottling line replay</title>
+<meta name="claude:search" content="An animated replay of one simulated week on a four-machine bottling line: filler, capper, labeller and case packer. Two copies of the line run side by side, today and with the bottleneck labeller fixed, with machine states, conveyor levels, bottle counts and OEE updating as the clock runs. It looks like a plant control-room overview screen with a state timeline under each line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plant engineer's overview screen, calm until something stops
+   IDEA the control-room line overview (ISA-101 style): neutral machines, colour only for states that cost output
+   PICTURE two copies of the line, machine by machine with live conveyor levels, plus a week-long state timeline under each
+   COLOUR white ground, ink, state colours: run green, breakdown red, jam amber, changeover blue, waiting greys
+   TYPE Barlow Semi Condensed for titles and figures, Barlow for text
+   LAYOUT title and live figures across the top, both lines full width beneath, controls in a bar; stacked machines on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101315);--ink:light-dark(#15181c,#e8eaed);--mute:light-dark(#5b636d,#9aa3ad);--rule:light-dark(#dfe2e6,#2a2f35);--panel:light-dark(#f4f5f7,#181c20);
+--run:#1f9d55;--down:#d64545;--jam:#e2a300;--co:#2f6fdb;--starved:light-dark(#c9ced4,#4a5058);--blocked:light-dark(#8b939c,#6c747d);--off:light-dark(#eceef1,#1d2125)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2,.fig-n,.mname,.clock{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.fig-c{padding:10px 12px 4px 0}
+.fig-c+.fig-c{border-left:1px solid var(--rule);padding-left:12px}
+.fig-n{font-size:clamp(24px,3vw,34px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig-l{font-size:14px;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:22px 0 6px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#play{min-width:96px}
+.seg{display:flex;gap:0}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.clock{font-size:22px;font-weight:600;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.say{border-left:4px solid var(--ink);padding:6px 0 6px 14px;margin:14px 0 0;max-width:80ch}
+.say b{font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--mute)}
+.say p{margin:2px 0 0;font-size:17px;min-height:3.1em}
+.lane{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+.lane-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
+h2{font-size:22px;margin:0;font-weight:600}
+.lane-k{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lane-k b{color:var(--ink);font-weight:600}
+.line{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,.55fr) minmax(0,1fr) minmax(40px,.55fr) minmax(0,1fr) minmax(40px,.55fr) minmax(0,1fr);align-items:center;margin:12px 0 10px}
+.mc{border-radius:8px;padding:10px 10px 8px;border:1px solid var(--rule);background:var(--off);min-height:118px;display:flex;flex-direction:column;gap:2px}
+.mc svg{width:44px;height:36px;display:block}
+.mname{font-size:18px;font-weight:600;line-height:1.1}
+.mstate{font-size:14px;font-weight:600}
+.mreason{font-size:13px;line-height:1.3;min-height:2.6em;opacity:.9}
+.mc.run{background:color-mix(in srgb,var(--run) 16%,var(--bg));border-color:var(--run)}
+.mc.down{background:var(--down);color:#fff;border-color:var(--down)}
+.mc.jam{background:var(--jam);color:#1b1400;border-color:var(--jam)}
+.mc.co{background:var(--co);color:#fff;border-color:var(--co)}
+.mc.starved,.mc.blocked{background:var(--off)}
+.mc.starved .mstate,.mc.blocked .mstate{color:var(--mute)}
+.cv{height:22px;margin:0 2px;border-top:2px solid var(--blocked);border-bottom:2px solid var(--blocked);position:relative;background:var(--bg)}
+.cv i{position:absolute;inset:2px auto 2px 0;width:var(--f,0%);background:repeating-linear-gradient(90deg,var(--co) 0 5px,transparent 5px 8px);opacity:.75;transition:width .2s}
+.cv span{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tlw{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+.tln{display:grid;grid-template-rows:repeat(4,1fr);font-size:13px;color:var(--mute);height:84px;line-height:1;align-items:center;white-space:nowrap}
+.tl{position:relative;height:84px;cursor:pointer;touch-action:none}
+.tl canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);pointer-events:none}
+.days{margin-left:100px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:13px;color:var(--mute);margin-top:2px}
+.days span{border-left:1px solid var(--rule);padding-left:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:2px solid var(--ink);margin-top:28px;padding-top:14px}
+.notes h3{font:600 18px "Barlow Semi Condensed",sans-serif;margin:0 0 4px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.tlw{grid-template-columns:70px minmax(0,1fr)}.days{margin-left:78px}
+.line{grid-template-columns:minmax(0,1fr);gap:0}
+.cv{height:30px;width:22px;margin:2px auto;border:0;border-left:2px solid var(--blocked);border-right:2px solid var(--blocked)}
+.cv i{inset:auto 2px 0 2px;width:auto;height:var(--f,0%);background:repeating-linear-gradient(0deg,var(--co) 0 4px,transparent 4px 6px)}
+.cv span{top:6px;left:30px;right:auto;text-align:left}
+.mc{min-height:0;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px}
+.mc svg{grid-row:span 3}
+.mreason{min-height:0}
+.clock{margin-left:0;width:100%}
+.figs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.mc,.cv i{transition:none}}
+.nav{font-size:15px;margin:0 0 10px}
+.nav a{color:inherit;font-weight:600}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 4px;padding:14px 16px;border:1px solid var(--rule);border-radius:8px}
+.howto h3{grid-column:1/-1;margin:0;font:600 18px "Barlow Semi Condensed",sans-serif}
+.howto p{margin:0;font-size:15px}
+.howto a{color:inherit;font-weight:600}
+.howto b{display:block;font:600 16px "Barlow Semi Condensed",sans-serif}
+@media(max-width:700px){.howto{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="band">
+  <p class="nav"><a href="index.html">← All projects and factory basics</a></p>
+  <div class="top">
+    <div>
+      <h1 id="title">Fixing the bottleneck adds bottles every shift</h1>
+      <p class="sub">One simulated production week on a four-machine bottling line, replayed minute by minute. The top line runs as it is today. The bottom line is the same week with the same breakdowns, but the Labeller, the bottleneck, jams half as often and runs at its rated speed.</p>
+    </div>
+    <div class="figs" aria-live="off">
+      <div class="fig-c"><div class="fig-n" id="fBase">0</div><div class="fig-l">made so far, today</div></div>
+      <div class="fig-c"><div class="fig-n" id="fFix">0</div><div class="fig-l">made so far, fixed</div></div>
+      <div class="fig-c"><div class="fig-n" id="fGap">+0</div><div class="fig-l">extra from the fix</div></div>
+    </div>
+  </div>
+
+<section class="howto" aria-label="How to read this page">
+    <h3>How to read this page</h3>
+    <p><b>A simulated bottling line</b>Four machines in a row, each doing one job to every bottle: fill, cap, label, pack. The data comes from a computer model, not a real plant.</p>
+    <p><b>Colours and stripes</b>Each box shows what that machine is doing right now. The striped bars between boxes are conveyors, and the number is how many bottles are waiting on them.</p>
+    <p><b>Two lines, one difference</b>The bottom line replays the same week with only the Labeller improved. Watch the counters at the top: the improved line keeps pulling ahead. <a href="index.html">New to this? Start with the basics.</a></p>
+  </section>
+
+  <div class="ctrl">
+    <button id="play" aria-pressed="false">Play</button>
+    <div class="seg" role="group" aria-label="Replay speed">
+      <button data-r="10">10 min/s</button><button data-r="60" aria-pressed="true">1 h/s</button><button data-r="240">4 h/s</button>
+    </div>
+    <button id="restart">Restart</button>
+    <div class="clock" id="clock">Mon 06:00</div>
+  </div>
+
+  <div class="say" aria-live="polite"><b>What's happening now</b><p id="say"></p></div>
+
+  <section class="lane" id="lane-base"></section>
+  <section class="lane" id="lane-fixed"></section>
+
+  <div class="legend">
+    <span><i style="background:var(--run)"></i>Running</span>
+    <span><i style="background:var(--down)"></i>Breakdown</span>
+    <span><i style="background:var(--jam)"></i>Jam (minor stop)</span>
+    <span><i style="background:var(--co)"></i>Changeover</span>
+    <span><i style="background:var(--starved)"></i>Starved: waiting for bottles</span>
+    <span><i style="background:var(--blocked)"></i>Blocked: conveyor ahead full</span>
+  </div>
+
+  <div class="notes">
+    <div><h3>Watch the conveyor before the Labeller</h3><p>It sits near full most of the week while the Capper upstream keeps stopping because it is blocked. Bottles pile up in front of the slowest machine: that is what a bottleneck looks like.</p></div>
+    <div><h3>The Filler breaks down most</h3><p>Its red stops rarely reach the end of the line, because the full conveyors keep the Labeller fed. Doubling the Filler's reliability adds only 0.6 OEE points over eight weeks.</p></div>
+    <div><h3>OEE in one line</h3><p>Good bottles out of the line, times the ideal time per bottle at the slowest machine's rated speed, divided by planned time. It counts every loss: breakdowns, changeovers, jams, slow running and rejects.</p></div>
+  </div>
+  <p class="small">Simulated data from a SimPy model (Python), analysed with a pandas OEE engine. Week 2 of 8, three 8-hour shifts Monday to Friday. Both lines use the same random draws, so differences come from the fix, not luck.</p>
+</main>
+<script>
+{
+const D=/*__DATA__*/null;
+const STATE={RUN:'run',DOWN:'down',MINOR_STOP:'jam',CHANGEOVER:'co',STARVED:'starved',BLOCKED:'blocked',PLANNED_STOP:'starved'};
+const WORD={run:'Running',down:'Breakdown',jam:'Jam',co:'Changeover',starved:'Starved',blocked:'Blocked'};
+const TIP={run:'Running: the machine is making bottles.',down:'Breakdown: a fault a technician must repair. Counts against availability.',jam:'Jam: a short stop of under 5 minutes an operator clears. Counts against performance.',co:'Changeover: switching to a new bottle size. Counts against availability.',starved:'Starved: nothing to work on because the conveyor before it is empty. Not this machine\'s fault.',blocked:'Blocked: finished bottles cannot leave because the conveyor after it is full. Not this machine\'s fault.'};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+const ICON={
+Filler:'<svg viewBox="0 0 44 36"><rect x="4" y="2" width="36" height="9" rx="2" fill="currentColor" opacity=".8"/><path d="M10 11v6M18 11v6M26 11v6M34 11v6" stroke="currentColor" stroke-width="2"/><path d="M7 34V24l3-4 3 4v10zM15 34V24l3-4 3 4v10zM23 34V24l3-4 3 4v10zM31 34V24l3-4 3 4v10z" fill="currentColor" opacity=".55"/></svg>',
+Capper:'<svg viewBox="0 0 44 36"><rect x="12" y="2" width="20" height="10" rx="2" fill="currentColor" opacity=".8"/><rect x="17" y="12" width="10" height="6" fill="currentColor"/><path d="M17 34V24l5-5 5 5v10z" fill="currentColor" opacity=".55"/></svg>',
+Labeller:'<svg viewBox="0 0 44 36"><circle cx="11" cy="13" r="9" fill="none" stroke="currentColor" stroke-width="3" opacity=".8"/><circle cx="11" cy="13" r="3" fill="currentColor"/><path d="M27 34V18l5-5 5 5v16z" fill="currentColor" opacity=".55"/><rect x="26" y="22" width="12" height="7" fill="currentColor"/></svg>',
+'Case Packer':'<svg viewBox="0 0 44 36"><path d="M4 14l18-8 18 8-18 8z" fill="currentColor" opacity=".8"/><path d="M4 14v14l18 8V22zM40 14v14l-18 8V22z" fill="currentColor" opacity=".55"/></svg>'};
+
+const unrle=a=>{const o=[];for(let i=0;i<a.length;i+=2)for(let k=0;k<a[i+1];k++)o.push(a[i]);return o};
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const pct=x=>(x*100).toFixed(1)+'%';
+
+const lanes={};
+for(const key of ['base','fixed']){
+  const S=D.scenarios[key];
+  const L={key,S,labels:S.labels.map(l=>{const[s,r]=l.split('|');return{cls:STATE[s]||'starved',reason:r}})};
+  L.m=D.machines.map(n=>({name:n,label:unrle(S.machines[n].label),prod:unrle(S.machines[n].product)}));
+  L.good=[];L.fp=[];let g=0,f=0;
+  for(let i=0;i<S.frames;i++){g+=S.good[i];f+=S.fp[i];L.good.push(g);L.fp.push(f)}
+  const el=document.getElementById('lane-'+key);
+  const cards=D.machines.map((n,i)=>`<div class="mc" id="${key}-m${i}">${ICON[n]||''}<div class="mname">${n}</div><div class="mstate"></div><div class="mreason"></div></div>`);
+  const parts=[];cards.forEach((c,i)=>{parts.push(c);if(i<cards.length-1)parts.push(`<div class="cv" id="${key}-b${i}"><i></i><span></span></div>`)});
+  el.innerHTML=`<div class="lane-h"><h2></h2><div class="lane-k">OEE so far <b class="k-oee">0%</b> · week total <b class="k-tot"></b> bottles</div></div>
+  <div class="line">${parts.join('')}</div>
+  <div class="tlw"><div class="tln">${D.machines.map(n=>`<span>${n}</span>`).join('')}</div><div class="tl" aria-label="State timeline for the week; click to jump"><canvas></canvas><div class="ph"></div></div></div>
+  <div class="days">${DAYS.slice(0,5).map(d=>`<span>${d}</span>`).join('')}</div>`;
+  el.querySelector('h2').textContent=S.title;
+  el.querySelector('.k-tot').textContent=fmt(L.good[S.frames-1]);
+  L.el=el;L.cv=el.querySelector('canvas');L.ph=el.querySelector('.ph');L.tl=el.querySelector('.tl');
+  L.oee=el.querySelector('.k-oee');
+  L.cards=D.machines.map((n,i)=>document.getElementById(`${key}-m${i}`));
+  L.bufs=S.buffers.map((_,i)=>document.getElementById(`${key}-b${i}`));
+  lanes[key]=L;
+}
+const N=D.scenarios.base.frames;
+const extra=lanes.fixed.good[N-1]-lanes.base.good[N-1];
+document.getElementById('title').textContent=`Fixing the bottleneck adds ${fmt(extra)} bottles in one week`;
+
+function drawTimeline(L){
+  const c=L.cv,W=c.clientWidth,H=c.clientHeight,dpr=window.devicePixelRatio||1;
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);
+  const col={};for(const k of ['run','down','jam','co','starved','blocked'])col[k]=cs.getPropertyValue('--'+k).trim();
+  const probe=document.createElement('i');document.body.appendChild(probe);
+  for(const k in col){probe.style.color=col[k];col[k]=getComputedStyle(probe).color}
+  probe.remove();
+  const rowH=(H-6)/L.m.length;
+  L.m.forEach((m,r)=>{
+    let start=0;
+    for(let i=1;i<=N;i++){
+      if(i===N||m.label[i]!==m.label[start]){
+        x.fillStyle=col[L.labels[m.label[start]].cls];
+        x.fillRect(start/N*W,r*(rowH+2),Math.max((i-start)/N*W,.6),rowH);start=i}
+    }
+  });
+}
+const ro=new ResizeObserver(()=>{for(const k in lanes)drawTimeline(lanes[k]);render()});
+for(const k in lanes)ro.observe(lanes[k].tl);
+
+let frame=0,rate=60,playing=false,last=0;
+function render(){
+  const f=Math.min(N-1,Math.floor(frame));
+  const day=Math.floor((f+360)/1440),mins=(f+360)%1440,h=Math.floor(mins/60);
+  const shift=h>=6&&h<14?'Early':h>=14&&h<22?'Late':'Night';
+  document.getElementById('clock').textContent=`${DAYS[day]} ${String(h).padStart(2,'0')}:${String(mins%60).padStart(2,'0')} · ${shift} shift`;
+  for(const k in lanes){
+    const L=lanes[k];
+    L.m.forEach((m,i)=>{
+      const lab=L.labels[m.label[f]],card=L.cards[i];
+      card.className='mc '+lab.cls;card.title=TIP[lab.cls];
+      card.querySelector('.mstate').textContent=WORD[lab.cls]+(m.prod[f]>=0?' · '+L.S.products[m.prod[f]].replace('Water ',''):'');
+      card.querySelector('.mreason').textContent=lab.reason;
+    });
+    L.S.buffers.forEach((b,i)=>{const v=b[f];L.bufs[i].style.setProperty('--f',(v/D.bufferCap*100)+'%');L.bufs[i].querySelector('span').textContent=fmt(v);L.bufs[i].title=`Conveyor: ${fmt(v)} of ${D.bufferCap} bottles waiting for the next machine`});
+    L.oee.textContent=pct(L.fp[f]/((f+1)*D.frameS));
+    L.ph.style.left=(f/N*100)+'%';
+  }
+  narrate(f);
+  const b=lanes.base.good[f],x=lanes.fixed.good[f];
+  document.getElementById('fBase').textContent=fmt(b);
+  document.getElementById('fFix').textContent=fmt(x);
+  document.getElementById('fGap').textContent=(x-b>=0?'+':'')+fmt(x-b);
+}
+// Plain-language commentary on the top line, so the replay explains itself.
+let lastSay='';
+function narrate(f){
+  const L=lanes.base,names=D.machines,bn=names.indexOf('Labeller');
+  const st=L.m.map(m=>L.labels[m.label[f]]);
+  const buf=L.S.buffers.map(b=>b[f]),cap=D.bufferCap;
+  const lab=st[bn];let t;
+  if(lab.cls==='down')t=`The Labeller, the bottleneck, has broken down (${lab.reason}). Every minute it stands still is lost for the whole line: the Case Packer after it will run out of bottles, and the conveyor before it fills up.`;
+  else if(lab.cls==='jam')t=`The Labeller is jammed (${lab.reason}). Jams last half a minute to 3 minutes, but they are the Labeller's most common stop. Because it is the bottleneck, each one costs the line output that never comes back.`;
+  else if(lab.cls==='co')t=`The Labeller is changing over to a new bottle size. It has the longest changeovers on the line (about 35 minutes), so the whole line waits for it.`;
+  else{
+    const d=st.findIndex(s=>s.cls==='down'),c=st.findIndex(s=>s.cls==='co');
+    if(d>=0&&d!==bn){
+      const before=d<bn?buf[bn-1]:null;
+      t=`The ${names[d]} has broken down (${st[d].reason}). `+(d<bn?`It is before the bottleneck, so the Labeller keeps working from the ${fmt(before)} bottles on its conveyor. Unless the repair takes longer than that stock lasts, the line loses nothing.`:`It is after the Labeller, so the conveyor between them fills up and the Labeller will soon be blocked.`);
+    }else if(c>=0)t=`The ${names[c]} is changing over to a new bottle size. Machines change over one after another as the new product reaches them, which is why shortening changeovers on every machine helps more than on one.`;
+    else if(buf[bn-1]>cap*.8)t=`Bottles are piling up before the Labeller (${fmt(buf[bn-1])} of ${cap}). The Filler and Capper are faster, so they fill the conveyor and then sit blocked. A queue that is always full in front of one machine marks the bottleneck.`;
+    else if(st[bn].cls==='starved')t=`The Labeller is starved: its conveyor is empty after a stop further up the line. This is the rare case where an upstream breakdown does cost output.`;
+    else t=`The line is running. The Labeller sets the pace: on 0.5 L bottles it makes about 69 a minute, 92% of its rated 75, and the machines around it adjust by waiting.`;
+  }
+  if(t!==lastSay){lastSay=t;document.getElementById('say').textContent=t}
+}
+function tick(t){
+  if(!playing)return;
+  const dt=last?Math.min((t-last)/1000,.25):0;last=t;
+  frame+=dt*rate;
+  if(frame>=N-1){frame=N-1;setPlaying(false)}
+  render();
+  if(playing)requestAnimationFrame(tick);
+}
+const playBtn=document.getElementById('play');
+function setPlaying(p){playing=p;playBtn.textContent=p?'Pause':'Play';playBtn.setAttribute('aria-pressed',p);if(p){last=0;requestAnimationFrame(tick)}}
+playBtn.addEventListener('click',()=>{if(frame>=N-1)frame=0;setPlaying(!playing)});
+document.getElementById('restart').addEventListener('click',()=>{frame=0;render()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  rate=+b.dataset.r;document.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+for(const k in lanes){
+  const tl=lanes[k].tl;
+  const seek=e=>{const r=tl.getBoundingClientRect();frame=Math.max(0,Math.min(N-1,(e.clientX-r.left)/r.width*N));render()};
+  tl.addEventListener('pointerdown',e=>{seek(e);tl.setPointerCapture(e.pointerId)});
+  tl.addEventListener('pointermove',e=>{if(e.buttons)seek(e)});
+}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();playBtn.click()}});
+// open mid-shift on Tuesday morning, playing unless the viewer prefers less motion
+frame=1440+180;
+render();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
+}
+</script>
+</body>
+</html>
