@@ -68,10 +68,72 @@ p{margin:0 0 10px;max-width:68ch}
 .foot a{color:inherit}
 @media(max-width:860px){.hero,.sec,.projects{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:6.5em minmax(0,1fr) 3.4em}.loss{margin-left:0}.line svg{width:760px}.card dl{grid-template-columns:minmax(0,1fr);gap:0}.card dd{margin-bottom:8px}}
+
+/* brand: deep petrol band with white type, petrol tints for panels, signal orange for actions */
+:root{--brand:#0e4b5a;--brand-ink:#ffffff;--tint:light-dark(#e7f2f4,#122a30);--acc:light-dark(#d9480f,#ff7a52)}
+.brand{background:var(--brand);color:var(--brand-ink)}
+.brand .band{padding-bottom:clamp(22px,3vw,36px)}
+.brand h1{color:#fff}
+.brand .sub,.brand .who,.brand .lead,.brand .fig-l{color:rgba(255,255,255,.82)}
+.brand .figs{border-top-color:#fff}
+.brand .fig-c+.fig-c{border-left-color:rgba(255,255,255,.28)}
+.brand .nav a{color:#fff}
+.brand .card{background:light-dark(#ffffff,#0f2328);color:var(--ink);border-color:transparent}
+.howto,.ctrl,.zone{background:var(--tint)!important;border-color:color-mix(in srgb,var(--brand) 22%,transparent)!important}
+button[aria-pressed=true]{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.say{border-left-color:var(--acc)!important}
+h2,.notes h3,.howto h3{color:light-dark(var(--brand),#8fd0de)}
+.brand h2{color:#fff}
+.notes,.foot{border-top-color:var(--brand)!important}
+main a{color:light-dark(var(--brand),#8fd0de)}
+.proj{border:0;border-top:6px solid var(--brand);background:var(--tint)}
+.proj:hover,.proj:focus-visible{background:color-mix(in srgb,var(--brand) 14%,var(--bg))}
+.proj .go{color:var(--acc)}
+.proj:nth-child(2){border-top-color:var(--acc)}
+.steps div{border-top-color:var(--brand)}
+.steps div:nth-child(even){border-top-color:var(--acc)}
+.sec{border-top-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.brand .hero{align-items:center}
+
+
+/* design pass 3: one brand hue (petrol), one accent (orange) used only for actions, neutral surfaces */
+:root{--paper:light-dark(#f5f6f4,#0f1416);--surface:light-dark(#ffffff,#161c20);--tint:light-dark(#ebf2f3,#13252a);--brand-txt:light-dark(#0e4b5a,#8fd0de);--panel:var(--surface)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper)}
+.brand{background:linear-gradient(135deg,#0a3a46 0%,#0e4b5a 55%,#135d6c 100%)}
+.howto,.ctrl,.zone{background:var(--surface)!important;border:1px solid var(--rule)!important;box-shadow:0 1px 2px light-dark(rgba(16,40,48,.06),rgba(0,0,0,.3))}
+[id]{scroll-margin-top:64px}
+.toc{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.toc .band{display:flex;align-items:center;gap:22px;padding-top:0;padding-bottom:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.toc .band::-webkit-scrollbar{display:none}
+.toc .lbl{font:600 12px "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.toc a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:13px 0 11px;border-bottom:2px solid transparent}
+.toc a:hover{color:var(--ink)}
+.toc a,.toc .lbl{flex:none}
+@media(max-width:600px){.toc .lbl{display:none}.toc .band{gap:18px}}
+.toc a.on{color:var(--brand-txt);border-bottom-color:var(--acc)}
+.concl{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:10px;padding:clamp(18px,3vw,32px);margin-top:32px}
+.concl h2{margin-top:0}
+.concl .big{font-size:19px;max-width:62ch}
+.take{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;counter-reset:t}
+.take li{counter-increment:t;position:relative;padding-left:44px}
+.take li::before{content:counter(t);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font:600 15px/30px Barlow,sans-serif;text-align:center}
+.take b{display:block}
+.concl .next{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600}
+@media(max-width:700px){.take{grid-template-columns:minmax(0,1fr)}}
+.sec,main>section:not(.concl){border-top:0!important;margin-top:0;padding:34px 0;box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax);background:var(--b)}
+main>section:nth-of-type(odd):not(.concl){--b:var(--tint)}
+main>section:nth-of-type(even):not(.concl){--b:var(--surface)}
+.proj{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--brand)!important;box-shadow:0 1px 2px light-dark(rgba(16,40,48,.06),rgba(0,0,0,.3))}
+.proj:hover,.proj:focus-visible{border-color:var(--brand)}
+.steps div,.steps div:nth-child(even){border-top-color:var(--brand)}
+.card{background:var(--surface)}
+.honest{border-left-color:var(--brand)}
 </style>
 </head>
 <body>
-<main class="band">
+<header class="brand"><div class="band">
   <div class="hero">
     <div>
       <p class="who">Gaurang Gautam Pandit · M.Sc. Robotic Systems Engineering, RWTH Aachen</p>
@@ -89,6 +151,9 @@ p{margin:0 0 10px;max-width:68ch}
     </aside>
   </div>
 
+</div></header>
+<nav class="toc" aria-label="On this page"><div class="band"><span class="lbl">On this page</span><a href="#projects">Projects</a><a href="#basics">Basics</a><a href="#oee">OEE</a><a href="#bottleneck">Bottleneck</a><a href="#waiting">Waiting</a><a href="#method">Method</a><a href="#conclusions">Conclusions</a></div></nav>
+<main class="band">
   <figure class="line" style="margin-left:0;margin-right:0">
     <div class="sc"><svg viewBox="0 0 1000 190" role="img" aria-label="Four machines in a row. Bottles queue in front of the labeller, the slowest machine.">
       <defs><g id="bt"><rect x="-4" y="-12" width="8" height="16" rx="2" fill="var(--co)"/><rect x="-2" y="-16" width="4" height="4" fill="var(--co)"/></g></defs>
@@ -110,7 +175,7 @@ p{margin:0 0 10px;max-width:68ch}
     <figcaption class="cap">The whole idea in one picture (on a phone, swipe it sideways). Bottles pile up in front of the slowest machine, and the machines around it spend their time waiting. Making any other machine faster changes nothing.</figcaption>
   </figure>
 
-  <section style="margin-top:30px">
+  <section id="projects">
     <h2>The two projects</h2>
     <div class="projects">
       <a class="proj" href="line.html">
@@ -128,7 +193,7 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="basics">
     <div>
       <h2>Factory basics, from zero</h2>
       <h3>A machine is always in one of a few states</h3>
@@ -144,7 +209,7 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="oee">
     <div>
       <h3>OEE: one number for how well a machine uses its time</h3>
       <p>OEE stands for Overall Equipment Effectiveness. It asks three questions and multiplies the answers.</p>
@@ -163,7 +228,7 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="bottleneck">
     <div>
       <h3>The bottleneck: the slowest step sets the pace for everything</h3>
       <p>Think of a motorway where three lanes narrow to two. Cars queue before the narrow point, and the road after it is half empty. Widening the road anywhere else does nothing for traffic.</p>
@@ -180,7 +245,7 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="waiting">
     <div>
       <h3>Waiting: why things take weeks when the work takes hours</h3>
       <p>A parcel can take a week to arrive even though it spends only a few hours in a van. The rest of the time it sits in depots, waiting for the next step.</p>
@@ -197,7 +262,7 @@ p{margin:0 0 10px;max-width:68ch}
     </div>
   </section>
 
-  <section class="sec" style="display:block">
+  <section class="sec" id="method" style="display:block">
     <h3>How the work was done</h3>
     <div class="steps">
       <div><b>Collect</b>A record of every machine state, from a simulation or a real factory system.</div>
@@ -208,6 +273,20 @@ p{margin:0 0 10px;max-width:68ch}
       <div><b>Show it</b>Replays and plain explanations that people on the shop floor can follow.</div>
     </div>
     <p class="honest">The bottling line is a simulation: I chose its failure rates, so its numbers show the method, not a real plant. The job shop is real data from 2012, published by its author for research use. Both are labelled as such on their pages.</p>
+  </section>
+
+  <section class="concl" id="conclusions">
+    <h2>Conclusions</h2>
+    <p class="big">A simulated line and a real plant point the same way: most lost time hides in waiting and in one limiting step, not where the loudest problems are.</p>
+    <ol class="take">
+      <li><b>Find the constraint before spending money.</b>On the bottling line, cutting the Labeller's jams or running it at full speed each added 3 to 4 OEE points. Making the Filler, the machine that breaks down most, twice as reliable added only 0.6.</li>
+      <li><b>Small stops add up.</b>The five most common stop reasons caused 40% of all stop time on the line. Ranking stop reasons is the cheapest place to start.</li>
+      <li><b>In the real plant, orders mostly wait.</b>Only 12% of a typical 12.9-day lead time was spent on a machine. Shorter queues, not faster machines, would cut delivery time.</li>
+      <li><b>The real plant's levers are specific.</b>The longest queue was at Quality Check 1, which also caught 512 of the 593 rejects. Setups took 21 to 48% of busy time on the five main turning and milling machines, and one machine, M8, logged 15 of the 53 breakdowns.</li>
+    </ol>
+    <h3>What comes next</h3>
+    <p>A dashboard of the same measures, then live data: a phone's vibration sensor on a running machine, fed through the same pipeline.</p>
+    <p class="honest">Limits: the bottling line's numbers depend on assumptions I chose, so they show the method, not a real plant. The job shop is one plant in 2012 and its log has gaps, so its findings are where to look first on the floor, not final answers.</p>
   </section>
 
   <p class="foot">Real data: Dafna Levy (2014), Production Analysis with Process Mining Technology, 4TU.ResearchData, <a href="https://doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399">doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399</a>. Simulation built with SimPy; analysis in pandas.</p>
@@ -226,6 +305,13 @@ const add=(x,y,c)=>{const r=document.createElementNS(NS,'rect');r.setAttribute('
 lanes.forEach((y,k)=>{for(let i=0;i<6-k%2;i++)add(210-i*40,y,'var(--jam)')});
 add(350,65,'var(--run)');add(450,95,'var(--run)');
 }
+</script>
+<script>
+{const links=[...document.querySelectorAll('.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const on=()=>{let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)k=i});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;
+links.forEach((a,i)=>a.classList.toggle('on',i===k&&scrollY>40));const c=links[k];if(c&&scrollY>40&&c!==on.c){on.c=c;const bar=c.parentNode;bar.scrollTo({left:c.offsetLeft-bar.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}};
+addEventListener('scroll',on,{passive:true});on()}
 </script>
 </body>
 </html>

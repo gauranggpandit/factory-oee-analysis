@@ -100,10 +100,58 @@ h2{font-size:22px;margin:0;font-weight:600}
 .howto a{color:inherit;font-weight:600}
 .howto b{display:block;font:600 16px "Barlow Semi Condensed",sans-serif}
 @media(max-width:700px){.howto{grid-template-columns:minmax(0,1fr)}}
+
+/* brand: deep petrol band with white type, petrol tints for panels, signal orange for actions */
+:root{--brand:#0e4b5a;--brand-ink:#ffffff;--tint:light-dark(#e7f2f4,#122a30);--acc:light-dark(#d9480f,#ff7a52)}
+.brand{background:var(--brand);color:var(--brand-ink)}
+.brand .band{padding-bottom:clamp(22px,3vw,36px)}
+.brand h1{color:#fff}
+.brand .sub,.brand .who,.brand .lead,.brand .fig-l{color:rgba(255,255,255,.82)}
+.brand .figs{border-top-color:#fff}
+.brand .fig-c+.fig-c{border-left-color:rgba(255,255,255,.28)}
+.brand .nav a{color:#fff}
+.brand .card{background:light-dark(#ffffff,#0f2328);color:var(--ink);border-color:transparent}
+.howto,.ctrl,.zone{background:var(--tint)!important;border-color:color-mix(in srgb,var(--brand) 22%,transparent)!important}
+button[aria-pressed=true]{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.say{border-left-color:var(--acc)!important}
+h2,.notes h3,.howto h3{color:light-dark(var(--brand),#8fd0de)}
+.brand h2{color:#fff}
+.notes,.foot{border-top-color:var(--brand)!important}
+main a{color:light-dark(var(--brand),#8fd0de)}
+
+
+/* design pass 3: one brand hue (petrol), one accent (orange) used only for actions, neutral surfaces */
+:root{--paper:light-dark(#f5f6f4,#0f1416);--surface:light-dark(#ffffff,#161c20);--tint:light-dark(#ebf2f3,#13252a);--brand-txt:light-dark(#0e4b5a,#8fd0de);--panel:var(--surface)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper)}
+.brand{background:linear-gradient(135deg,#0a3a46 0%,#0e4b5a 55%,#135d6c 100%)}
+.howto,.ctrl,.zone{background:var(--surface)!important;border:1px solid var(--rule)!important;box-shadow:0 1px 2px light-dark(rgba(16,40,48,.06),rgba(0,0,0,.3))}
+[id]{scroll-margin-top:64px}
+.toc{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.toc .band{display:flex;align-items:center;gap:22px;padding-top:0;padding-bottom:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.toc .band::-webkit-scrollbar{display:none}
+.toc .lbl{font:600 12px "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.toc a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:13px 0 11px;border-bottom:2px solid transparent}
+.toc a:hover{color:var(--ink)}
+.toc a,.toc .lbl{flex:none}
+@media(max-width:600px){.toc .lbl{display:none}.toc .band{gap:18px}}
+.toc a.on{color:var(--brand-txt);border-bottom-color:var(--acc)}
+.concl{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:10px;padding:clamp(18px,3vw,32px);margin-top:32px}
+.concl h2{margin-top:0}
+.concl .big{font-size:19px;max-width:62ch}
+.take{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;counter-reset:t}
+.take li{counter-increment:t;position:relative;padding-left:44px}
+.take li::before{content:counter(t);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font:600 15px/30px Barlow,sans-serif;text-align:center}
+.take b{display:block}
+.concl .next{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600}
+@media(max-width:700px){.take{grid-template-columns:minmax(0,1fr)}}
+.lane{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+#lane-fixed{border-left:4px solid var(--brand)}
 </style>
 </head>
 <body>
-<main class="band">
+<header class="brand"><div class="band">
   <p class="nav"><a href="index.html">← All projects and factory basics</a></p>
   <div class="top">
     <div>
@@ -117,17 +165,20 @@ h2{font-size:22px;margin:0;font-weight:600}
     </div>
   </div>
 
-<section class="howto" aria-label="How to read this page">
+</div></header>
+<nav class="toc" aria-label="On this page"><div class="band"><span class="lbl">On this page</span><a href="#howto">How to read</a><a href="#replay">Replay</a><a href="#notes">What to watch</a><a href="#conclusion">Conclusion</a></div></nav>
+<main class="band">
+<section class="howto" id="howto" aria-label="How to read this page">
     <h3>How to read this page</h3>
     <p><b>A simulated bottling line</b>Four machines in a row, each doing one job to every bottle: fill, cap, label, pack. The data comes from a computer model, not a real plant.</p>
     <p><b>Colours and stripes</b>Each box shows what that machine is doing right now. The striped bars between boxes are conveyors, and the number is how many bottles are waiting on them.</p>
     <p><b>Two lines, one difference</b>The bottom line replays the same week with only the Labeller improved. Watch the counters at the top: the improved line keeps pulling ahead. <a href="index.html">New to this? Start with the basics.</a></p>
   </section>
 
-  <div class="ctrl">
+  <div class="ctrl" id="replay">
     <button id="play" aria-pressed="false">Play</button>
     <div class="seg" role="group" aria-label="Replay speed">
-      <button data-r="10">10 min/s</button><button data-r="60" aria-pressed="true">1 h/s</button><button data-r="240">4 h/s</button>
+      <button data-r="2">2 min/s</button><button data-r="10" aria-pressed="true">10 min/s</button><button data-r="60">1 h/s</button>
     </div>
     <button id="restart">Restart</button>
     <div class="clock" id="clock">Mon 06:00</div>
@@ -147,11 +198,23 @@ h2{font-size:22px;margin:0;font-weight:600}
     <span><i style="background:var(--blocked)"></i>Blocked: conveyor ahead full</span>
   </div>
 
-  <div class="notes">
+  <div class="notes" id="notes">
     <div><h3>Watch the conveyor before the Labeller</h3><p>It sits near full most of the week while the Capper upstream keeps stopping because it is blocked. Bottles pile up in front of the slowest machine: that is what a bottleneck looks like.</p></div>
     <div><h3>The Filler breaks down most</h3><p>Its red stops rarely reach the end of the line, because the full conveyors keep the Labeller fed. Doubling the Filler's reliability adds only 0.6 OEE points over eight weeks.</p></div>
     <div><h3>OEE in one line</h3><p>Good bottles out of the line, times the ideal time per bottle at the slowest machine's rated speed, divided by planned time. It counts every loss: breakdowns, changeovers, jams, slow running and rejects.</p></div>
   </div>
+  <section class="concl" id="conclusion">
+    <h2>Conclusion</h2>
+    <p class="big">The Labeller limits the whole line, so time saved there is worth far more than time saved anywhere else.</p>
+    <ol class="take">
+      <li><b>The fix pays off at once.</b>In the replayed week, halving the Labeller's jams and running it at its rated speed made 46,569 more bottles (332,734 to 379,303). Line OEE rose from 69.5% to 78.0%.</li>
+      <li><b>Breakdowns elsewhere cost little.</b>The Filler stops most, but the full conveyor in front of the Labeller absorbs most of those stops. Doubling the Filler's reliability adds only 0.6 OEE points.</li>
+      <li><b>Protect the bottleneck.</b>In a real plant this means the best maintenance and operators at the slowest step, a buffer in front of it that never runs dry, and judging every upgrade by what it does to that step.</li>
+      <li><b>Keep the limits in mind.</b>This line is a simulation with failure rates I chose. It shows the method; a real line needs its own data, like the job shop.</li>
+    </ol>
+    <a class="next" href="jobshop.html">See the same method on real factory data →</a>
+  </section>
+
   <p class="small">Simulated data from a SimPy model (Python), analysed with a pandas OEE engine. Week 2 of 8, three 8-hour shifts Monday to Friday. Both lines use the same random draws, so differences come from the fix, not luck.</p>
 </main>
 <script>
@@ -218,7 +281,7 @@ function drawTimeline(L){
 const ro=new ResizeObserver(()=>{for(const k in lanes)drawTimeline(lanes[k]);render()});
 for(const k in lanes)ro.observe(lanes[k].tl);
 
-let frame=0,rate=60,playing=false,last=0;
+let frame=0,rate=10,playing=false,last=0;
 function render(){
   const f=Math.min(N-1,Math.floor(frame));
   const day=Math.floor((f+360)/1440),mins=(f+360)%1440,h=Math.floor(mins/60);
@@ -243,7 +306,7 @@ function render(){
   document.getElementById('fGap').textContent=(x-b>=0?'+':'')+fmt(x-b);
 }
 // Plain-language commentary on the top line, so the replay explains itself.
-let lastSay='';
+let lastSay='',sayAt=-1e9;
 function narrate(f){
   const L=lanes.base,names=D.machines,bn=names.indexOf('Labeller');
   const st=L.m.map(m=>L.labels[m.label[f]]);
@@ -262,7 +325,7 @@ function narrate(f){
     else if(st[bn].cls==='starved')t=`The Labeller is starved: its conveyor is empty after a stop further up the line. This is the rare case where an upstream breakdown does cost output.`;
     else t=`The line is running. The Labeller sets the pace: on 0.5 L bottles it makes about 69 a minute, 92% of its rated 75, and the machines around it adjust by waiting.`;
   }
-  if(t!==lastSay){lastSay=t;document.getElementById('say').textContent=t}
+  const now=performance.now();if(t!==lastSay&&(!playing||now-sayAt>7000)){lastSay=t;sayAt=now;document.getElementById('say').textContent=t}
 }
 function tick(t){
   if(!playing)return;
@@ -290,6 +353,13 @@ frame=1440+180;
 render();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
 }
+</script>
+<script>
+{const links=[...document.querySelectorAll('.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const on=()=>{let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)k=i});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;
+links.forEach((a,i)=>a.classList.toggle('on',i===k&&scrollY>40));const c=links[k];if(c&&scrollY>40&&c!==on.c){on.c=c;const bar=c.parentNode;bar.scrollTo({left:c.offsetLeft-bar.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}};
+addEventListener('scroll',on,{passive:true});on()}
 </script>
 </body>
 </html>

@@ -84,10 +84,58 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
 .howto a{color:inherit;font-weight:600}
 .howto b{display:block;font:600 16px "Barlow Semi Condensed",sans-serif}
 @media(max-width:700px){.howto{grid-template-columns:minmax(0,1fr)}}
+
+/* brand: deep petrol band with white type, petrol tints for panels, signal orange for actions */
+:root{--brand:#0e4b5a;--brand-ink:#ffffff;--tint:light-dark(#e7f2f4,#122a30);--acc:light-dark(#d9480f,#ff7a52)}
+.brand{background:var(--brand);color:var(--brand-ink)}
+.brand .band{padding-bottom:clamp(22px,3vw,36px)}
+.brand h1{color:#fff}
+.brand .sub,.brand .who,.brand .lead,.brand .fig-l{color:rgba(255,255,255,.82)}
+.brand .figs{border-top-color:#fff}
+.brand .fig-c+.fig-c{border-left-color:rgba(255,255,255,.28)}
+.brand .nav a{color:#fff}
+.brand .card{background:light-dark(#ffffff,#0f2328);color:var(--ink);border-color:transparent}
+.howto,.ctrl,.zone{background:var(--tint)!important;border-color:color-mix(in srgb,var(--brand) 22%,transparent)!important}
+button[aria-pressed=true]{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.say{border-left-color:var(--acc)!important}
+h2,.notes h3,.howto h3{color:light-dark(var(--brand),#8fd0de)}
+.brand h2{color:#fff}
+.notes,.foot{border-top-color:var(--brand)!important}
+main a{color:light-dark(var(--brand),#8fd0de)}
+
+
+/* design pass 3: one brand hue (petrol), one accent (orange) used only for actions, neutral surfaces */
+:root{--paper:light-dark(#f5f6f4,#0f1416);--surface:light-dark(#ffffff,#161c20);--tint:light-dark(#ebf2f3,#13252a);--brand-txt:light-dark(#0e4b5a,#8fd0de);--panel:var(--surface)}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper)}
+.brand{background:linear-gradient(135deg,#0a3a46 0%,#0e4b5a 55%,#135d6c 100%)}
+.howto,.ctrl,.zone{background:var(--surface)!important;border:1px solid var(--rule)!important;box-shadow:0 1px 2px light-dark(rgba(16,40,48,.06),rgba(0,0,0,.3))}
+[id]{scroll-margin-top:64px}
+.toc{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.toc .band{display:flex;align-items:center;gap:22px;padding-top:0;padding-bottom:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.toc .band::-webkit-scrollbar{display:none}
+.toc .lbl{font:600 12px "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.toc a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:13px 0 11px;border-bottom:2px solid transparent}
+.toc a:hover{color:var(--ink)}
+.toc a,.toc .lbl{flex:none}
+@media(max-width:600px){.toc .lbl{display:none}.toc .band{gap:18px}}
+.toc a.on{color:var(--brand-txt);border-bottom-color:var(--acc)}
+.concl{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:10px;padding:clamp(18px,3vw,32px);margin-top:32px}
+.concl h2{margin-top:0}
+.concl .big{font-size:19px;max-width:62ch}
+.take{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;counter-reset:t}
+.take li{counter-increment:t;position:relative;padding-left:44px}
+.take li::before{content:counter(t);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font:600 15px/30px Barlow,sans-serif;text-align:center}
+.take b{display:block}
+.concl .next{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600}
+@media(max-width:700px){.take{grid-template-columns:minmax(0,1fr)}}
+.lane{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+#lane-fixed{border-left:4px solid var(--brand)}
 </style>
 </head>
 <body>
-<main class="band">
+<header class="brand"><div class="band">
   <p class="nav"><a href="index.html">← All projects and factory basics</a></p>
   <div class="top">
     <div>
@@ -102,17 +150,20 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
     </div>
   </div>
 
-<section class="howto" aria-label="How to read this page">
+</div></header>
+<nav class="toc" aria-label="On this page"><div class="band"><span class="lbl">On this page</span><a href="#howto">How to read</a><a href="#replay">Replay</a><a href="#chart">Orders over time</a><a href="#floor">Machine floor</a><a href="#notes">Findings</a><a href="#conclusion">Conclusion</a></div></nav>
+<main class="band">
+<section class="howto" id="howto" aria-label="How to read this page">
     <h3>How to read this page</h3>
     <p><b>A real factory, 2012</b>A plant that makes precision metal parts such as gears, bearings and nuts in small batches. Every row of its production records is replayed here.</p>
     <p><b>Tiles and dots</b>Each tile is one machine, grouped by department. Its colour shows what it is doing. Each amber dot is one customer order waiting for that machine.</p>
     <p><b>No fixed route</b>Unlike a bottling line, every order takes its own path through the machines. The chart shows how many orders were inside the factory at each moment. <a href="index.html">New to this? Start with the basics.</a></p>
   </section>
 
-  <div class="ctrl">
+  <div class="ctrl" id="replay">
     <button id="play" aria-pressed="false">Play</button>
     <div class="seg" role="group" aria-label="Replay speed">
-      <button data-r="12">6 h/s</button><button data-r="48" aria-pressed="true">1 day/s</button><button data-r="144">3 days/s</button>
+      <button data-r="2">1 h/s</button><button data-r="12" aria-pressed="true">6 h/s</button><button data-r="48">1 day/s</button>
     </div>
     <button id="restart">Restart</button>
     <div class="clock" id="clock"></div>
@@ -120,7 +171,7 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
 
   <div class="say" aria-live="polite"><b>What's happening now</b><p id="say"></p></div>
 
-  <div class="chart">
+  <div class="chart" id="chart">
     <h2>Orders in the shop over the quarter</h2>
     <p class="cap">The climb in early January and the drop at the end of March are the log starting and stopping, not real ramps.</p>
     <div class="fig" id="wip" aria-label="Work in progress over time; click to jump"><svg></svg></div>
@@ -138,6 +189,18 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
   </div>
 
   <div class="notes" id="notes"></div>
+  <section class="concl" id="conclusion">
+    <h2>Conclusion</h2>
+    <p class="big">Orders spend about 88% of their time in this factory waiting. The quickest gains are in flow, not in buying faster machines.</p>
+    <ol class="take">
+      <li><b>Shorten the inspection queue.</b>Quality Check 1 has the longest queue, about 8 orders on average, and finds 512 of the 593 rejected parts. Catching defects earlier would shrink both.</li>
+      <li><b>Cut setup time.</b>Setups take 21 to 48% of busy time on the five main turning and milling machines. Quick-changeover methods (SMED) target exactly this.</li>
+      <li><b>Look at M8.</b>One machine logged 15 of the shop's 53 breakdowns. That makes it the obvious first case for a maintenance review.</li>
+      <li><b>Keep the limits in mind.</b>This is one plant in 2012, and its log has gaps: work at outside suppliers is not recorded. The findings show where to look first, not final answers.</li>
+    </ol>
+    <a class="next" href="index.html#conclusions">Read the overall conclusions →</a>
+  </section>
+
   <p class="small">Real data: Dafna Levy (2014), Production Analysis with Process Mining Technology, 4TU.ResearchData, <a href="https://doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399">doi.org/10.4121/uuid:68726926-5ac5-4fab-b873-ee76ea412399</a>. Analysis in Python (pandas). Waiting time includes any time parts spent at outside suppliers, which the log does not record. <span id="clean"></span></p>
 </main>
 <script>
@@ -197,7 +260,7 @@ function drawChart(){
 }
 const ro=new ResizeObserver(drawChart);ro.observe(box);
 
-let frame=0,rate=48,playing=false,last=0;
+let frame=0,rate=12,playing=false,last=0;
 function render(){
   const f=Math.min(N-1,Math.floor(frame)),d=at(f);
   document.getElementById('clock').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -215,7 +278,7 @@ function render(){
   if(ph){const W=box.clientWidth;const xx=34+(W-42)*f/N;ph.setAttribute('x1',xx);ph.setAttribute('x2',xx)}
   narrate(f,d);
 }
-let lastSay='';
+let lastSay='',sayAt=-1e9;
 function narrate(f,d){
   const named=T.map((t,i)=>({t,i})).filter(o=>o.t.util!=null);
   const down=named.filter(o=>st[o.i][f]===3).map(o=>o.t.name);
@@ -227,7 +290,7 @@ function narrate(f,d){
   else if(down.length)t=`${down.join(' and ')} ${down.length>1?'are':'is'} broken down. Orders due on ${down.length>1?'them':'it'} wait until the repair is done.`+(top&&top.q>2?` Meanwhile the longest queue is in front of ${top.n} (${top.q} orders).`:'');
   else if(top&&top.q>=5)t=`${top.q} orders are waiting in front of ${top.n}. ${running} machine${running===1?' is':'s are'} producing and ${setup} ${setup===1?'is':'are'} being set up. Each waiting order is a part that is finished up to this step but adds nothing until it moves on.`;
   else t=`${running} machine${running===1?' is':'s are'} producing and ${setup} ${setup===1?'is':'are'} being set up. Blue tiles are setups: changing tools and fixtures between orders, time the machine makes no parts.`;
-  if(t!==lastSay){lastSay=t;document.getElementById('say').textContent=t}
+  const now=performance.now();if(t!==lastSay&&(!playing||now-sayAt>7000)){lastSay=t;sayAt=now;document.getElementById('say').textContent=t}
 }
 function tick(ts){
   if(!playing)return;
@@ -249,6 +312,13 @@ frame=Math.round(45*24/D.frameH)+20;
 render();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
 }
+</script>
+<script>
+{const links=[...document.querySelectorAll('.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const on=()=>{let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)k=i});
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;
+links.forEach((a,i)=>a.classList.toggle('on',i===k&&scrollY>40));const c=links[k];if(c&&scrollY>40&&c!==on.c){on.c=c;const bar=c.parentNode;bar.scrollTo({left:c.offsetLeft-bar.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}};
+addEventListener('scroll',on,{passive:true});on()}
 </script>
 </body>
 </html>
