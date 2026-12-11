@@ -6,7 +6,7 @@ The line is simulated for now (SimPy). The OEE engine only reads a generic state
 
 ## Power BI report
 Three-page report built in Power BI Desktop on the output tables: Overview, Losses, Decisions.
-[View the report (PDF)](factory_oee_powerbi_report.pdf)
+[View the report (PDF)](gaurang_powerbi.pdf)
 
 
 ## Quick start
