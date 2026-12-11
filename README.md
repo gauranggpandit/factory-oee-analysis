@@ -4,6 +4,11 @@ A digitalisation workflow for a bottling line: log every machine's state, calcul
 
 The line is simulated for now (SimPy). The OEE engine only reads a generic state event log, so real sensor data can replace the simulator without changing the analysis.
 
+## Power BI report
+Three-page report built in Power BI Desktop on the output tables: Overview, Losses, Decisions.
+[View the report (PDF)](factory_oee_powerbi_report.pdf)
+
+
 ## Quick start
 
 ```bash
